@@ -1,45 +1,41 @@
 # Repository Guidelines
 
-## General purpose
-- Secret Santa application for managing gift exchanges among friends and family. Deploys on Vercel, uses Vercel Postgres with Drizzle ORM, and relies on NextAuth credentials for sign-in.
+## Product & Stack
+- Secret Santa web app for creating groups and running fair gift assignments. Next.js 16 App Router with React 19, Tailwind v4 utilities, Drizzle ORM on Vercel Postgres, and NextAuth credentials for sign-in.
+- Auth flows are localized in Spanish; keep tone consistent across new UI.
+- Default to server components; only add `"use client"` when interactivity (forms, state, hooks) is required.
 
-## Project Structure & Module Organization
-- `app/`: Next.js App Router entry point. `page.tsx` holds the landing screen, `layout.tsx` sets fonts/metadata, and `globals.css` defines Tailwind v4 inline theme tokens. `providers.tsx` wraps the app with `SessionProvider`; `api/auth/[...nextauth]/route.ts` exposes NextAuth; `signin/page.tsx` contains the credentials form. Favor server components by default; add `"use client"` only when interactivity is required.
-- `db/`: Drizzle schema (`schema.ts`) and Vercel Postgres client setup (`index.ts`). `drizzle.config.ts` loads env vars and configures migrations; `migrations/` stores generated SQL.
-- `public/`: Static assets served at the root URL (e.g., `public/next.svg` → `/next.svg`).
-- Root config: `tsconfig.json` (strict TypeScript, `@/*` alias to project root), `eslint.config.mjs` (Next core web vitals rules), Tailwind/PostCSS configs, and lockfile `pnpm-lock.yaml`.
+## Project Structure
+- `app/layout.tsx` sets Geist fonts/metadata and wraps pages with `Providers` (SessionProvider).
+- `app/page.tsx` is the landing entry; replace the starter template with product content as we build.
+- `app/signin/page.tsx` and `app/register/page.tsx` render the credentials UI with the holiday gradient theme defined in `globals.css`.
+- API routes: `api/auth/[...nextauth]/route.ts` binds `authOptions`; `api/register/route.ts` handles account creation via bcrypt hashing and returns proper errors (400 missing fields, 409 duplicates).
+- `providers.tsx` exposes SessionProvider; keep it lightweight.
+- `db/`: `schema.ts` defines `users`, `groups`, `group_members`, `assignments` with indexes; `index.ts` wires Drizzle to Vercel Postgres loading env from `.env.local` then `env.local`; `drizzle.config.ts` configures migrations.
+- `public/` holds static assets (e.g., `banner.png`, icons). Root configs: `tsconfig.json` (`@/*` alias), `eslint.config.mjs`, Tailwind/PostCSS, `pnpm-lock.yaml`.
 
 ## Environment
-- Keep secrets in `.env.local` (gitignored); optional `env.local` can provide fallback values. Required: `POSTGRES_URL` for Drizzle/Vercel Postgres. Recommended: `NEXTAUTH_SECRET` (production) and `NEXTAUTH_URL` for deployments. Env loading checks `.env.local` first, then `env.local`.
+- Primary secrets live in `.env.local` (gitignored); optional `env.local` provides fallbacks. Required: `POSTGRES_URL` for Drizzle/Vercel Postgres. Recommended: `NEXTAUTH_SECRET` (prod) and `NEXTAUTH_URL` for deployments.
+- Do not commit real secrets. If examples are needed, add `env.example` with placeholders only and rotate any accidentally shared keys.
 
-## Build, Test, and Development Commands
-- `pnpm dev`: Run the local dev server at `http://localhost:3000`.
-- `pnpm build`: Production build; also runs TypeScript checks.
-- `pnpm start`: Serve the production build locally.
-- `pnpm lint`: ESLint with Next.js core-web-vitals rules.
-- (Use `npm`/`yarn` equivalents if pnpm is unavailable, but pnpm is preferred because the lockfile is present.)
-
-## Coding Style & Naming Conventions
-- TypeScript + React 19 with Next 16 App Router; keep components functional and typed. Use the `@/*` alias for absolute imports.
-- Styling: Tailwind CSS v4 utilities in JSX; avoid inline styles unless necessary. Leverage theme tokens defined in `globals.css`.
-- Formatting: follow ESLint output; 2-space indentation; keep imports ordered logically (React/Next, third-party, then local).
-- Naming: PascalCase for components, camelCase for variables/functions, kebab-case for files (except React components when colocated).
+## Styling & UX
+- Use Tailwind v4 utilities in JSX; rely on theme tokens in `app/globals.css` (holiday palette, shadows, surface colors). Avoid inline styles unless unavoidable for gradients or masks.
+- Keep copy and visual direction aligned with the existing festive cards/gradients on auth pages; maintain 2-space indentation and logical import grouping (React/Next → third-party → local).
 
 ## Authentication & Data
-- NextAuth credentials provider lives in `lib/auth.ts` and checks `users` via Drizzle with bcrypt hashes; session strategy is JWT. Update `authOptions` when adding providers or user fields.
-- Credentials UI is in `app/signin/page.tsx`; keep `signIn("credentials")` and preserve `callbackUrl` handling.
+- `lib/auth.ts` hosts `authOptions` with Credentials provider validating `users` via Drizzle and `bcryptjs`; JWT session strategy extends tokens with `id`/`name`. Types are augmented in `next-auth.d.ts`.
+- Sign-in flow must preserve `signIn("credentials")` usage and `callbackUrl` handling. Register flow posts to `/api/register`, then signs the user in; keep redirect behavior intact.
 
 ## Database
-- Core tables: `users`, `groups`, `group_members`, and `assignments` with relational indexes. Use Drizzle migrations (stored in `migrations/`) to evolve schema; set `POSTGRES_URL` before running Drizzle or drizzle-kit commands.
+- Core tables: `users`, `groups`, `group_members`, `assignments` with relational indexes. Evolve schema via Drizzle migrations in `migrations/`; ensure `POSTGRES_URL` is set before running Drizzle or `drizzle-kit`.
 
-## Testing Guidelines
-- No test runner is bundled yet. Minimum gate is `pnpm lint` and `pnpm build` before opening a PR.
-- When adding tests, colocate by feature (e.g., `app/(feature)/__tests__/component.test.tsx`) and name files `*.test.ts[x]`.
+## Build, Test, and Development Commands
+- `pnpm dev` (localhost:3000), `pnpm build` (includes TypeScript checks), `pnpm start` (serve build), `pnpm lint` (Next core web vitals).
+- No test runner yet; at minimum run `pnpm lint` and `pnpm build` before PRs. When adding tests, colocate by feature (`app/(feature)/__tests__/...`) and name `*.test.ts[x]`.
 
 ## Commit & Pull Request Guidelines
-- Commits: concise, present-tense imperatives (e.g., `Add landing hero`, `Fix lint errors`). Keep scope small and focused.
-- PRs: include a short summary, screenshots for UI changes, and manual test notes (commands run, browsers checked). Link issues when available and call out any follow-up work.
+- Commits: concise, present-tense imperatives (e.g., `Add landing hero`, `Fix lint errors`). Keep scope small.
+- PRs: short summary, screenshots for UI changes, and manual test notes (commands run, browsers checked). Link issues and note follow-ups.
 
-## Security & Configuration Tips
-- Do not commit `.env*` or credential files. Prefer environment variables for any service keys.
-- Before deploying, verify `pnpm build` passes and scan diffs for leaked secrets or accidental debug code.
+## Security & Deployment
+- Never commit `.env*` or credentials. Before deploying, confirm `pnpm build` passes and scan diffs for secrets or debug code. Deploy to Vercel using configured env vars for NextAuth and Postgres.

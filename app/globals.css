@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    /* Festive palette — light */
+    --snow: #f9fbfa;
+    --ivory: #f6f0e4;
+    --frost: #e6f0ec;
+    --mint: #cfe7d4;
+    --fir-900: #0d241a;
+    --fir-700: #1f4b38;
+    --fir-500: #2f6b52;
+    --berry-600: #b5121d;
+    --berry-500: #c81d25;
+    --berry-200: #f6d9d6;
+    --gold-400: #d9a441;
+    --cocoa-700: #5b3a2a;
+
+    --background: var(--snow);
+    --surface: #ffffff;
+    --surface-muted: var(--ivory);
+    --surface-contrast: #0f2f24;
+    --foreground: var(--fir-900);
+    --muted-foreground: #3b5243;
+    --border: #d7e2db;
+    --border-strong: #b0c7bb;
+    --focus-ring: var(--berry-500);
+    --shadow-soft: 0 14px 38px -22px rgba(12, 34, 26, 0.32);
+    --shadow-strong: 0 18px 46px -20px rgba(12, 34, 26, 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-surface-contrast: var(--surface-contrast);
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+    --color-primary: var(--berry-500);
+    --color-primary-strong: var(--berry-600);
+    --color-accent: var(--gold-400);
+    --color-muted: var(--muted-foreground);
+    --color-success: var(--fir-500);
+    --color-info: var(--mint);
+    --shadow-soft: var(--shadow-soft);
+    --shadow-strong: var(--shadow-strong);
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
+/*@media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b1712;
+    --surface: #0f2018;
+    --surface-muted: #12271e;
+    --surface-contrast: #f9fbfa;
+    --foreground: #f2f6f3;
+    --muted-foreground: #b4c9be;
+    --border: #1f3b2f;
+    --border-strong: #2d5946;
+    --shadow-soft: 0 18px 48px -22px rgba(0, 0, 0, 0.55);
+    --shadow-strong: 0 24px 58px -26px rgba(0, 0, 0, 0.65);
   }
-}
+}*/
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: Arial, Helvetica, sans-serif;
 }
