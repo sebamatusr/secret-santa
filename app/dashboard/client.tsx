@@ -1,7 +1,9 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { signOut } from "next-auth/react";
 
 type GroupSummary = {
   id: string;
@@ -12,6 +14,7 @@ type GroupSummary = {
   isOwner: boolean;
   memberCount: number;
   receiverName: string | null;
+  members?: string[];
 };
 
 type AlertState = { type: "success" | "error"; message: string } | null;
@@ -25,6 +28,7 @@ export default function DashboardClient({
 }) {
   const [alert, setAlert] = useState<AlertState>(null);
   const [drawLoading, setDrawLoading] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const router = useRouter();
 
   const handleDraw = async (groupId: string) => {
@@ -41,7 +45,10 @@ export default function DashboardClient({
     if (!response.ok) {
       setAlert({
         type: "error",
-        message: typeof data?.error === "string" ? data.error : "No se pudo ejecutar el sorteo",
+        message:
+          typeof data?.error === "string"
+            ? data.error
+            : "No se pudo ejecutar el sorteo",
       });
       return;
     }
@@ -51,6 +58,11 @@ export default function DashboardClient({
       message: "Sorteo listo. Cada miembro verá a quién le toca.",
     });
     router.refresh();
+  };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    await signOut({ callbackUrl: "/signin" });
   };
 
   return (
@@ -71,11 +83,22 @@ export default function DashboardClient({
                 Hola, {userName ?? "Amigo secreto"}
               </h1>
               <p className="text-sm text-[var(--muted-foreground)]">
-                Crea un grupo, comparte el código y ejecuta el sorteo cuando todos estén dentro.
+                Crea un grupo, comparte el código y ejecuta el sorteo cuando
+                todos estén dentro.
               </p>
             </div>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-sm font-semibold text-[var(--surface-contrast)] shadow-[var(--shadow-soft)]">
-              {groups.length} {groups.length === 1 ? "grupo" : "grupos"}
+            <div className="flex items-center gap-3">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-sm font-semibold text-[var(--surface-contrast)] shadow-[var(--shadow-soft)]">
+                {groups.length} {groups.length === 1 ? "grupo" : "grupos"}
+              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-sm font-semibold text-[var(--surface-contrast)] shadow-[var(--shadow-soft)] transition hover:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--gold-400)] focus:ring-offset-2 focus:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {signingOut ? "Saliendo…" : "Cerrar sesión"}
+              </button>
             </div>
           </div>
           {alert ? (
@@ -91,6 +114,17 @@ export default function DashboardClient({
           ) : null}
         </header>
 
+        <div className="flex justify-center sm:hidden">
+          <Image
+            src="/pitosambo-min.png"
+            alt="Tres amigos celebrando con gorros de Navidad"
+            width={414}
+            height={451}
+            className="w-full rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] p-2 shadow-[var(--shadow-soft)]"
+            priority
+          />
+        </div>
+
         <div className="grid gap-6 md:grid-cols-2">
           <CreateGroupCard onSuccess={setAlert} />
           <JoinGroupCard onSuccess={setAlert} />
@@ -103,7 +137,8 @@ export default function DashboardClient({
                 Tus grupos
               </h2>
               <p className="text-sm text-[var(--muted-foreground)]">
-                Revisa el estado, comparte el código y ejecuta el sorteo cuando haya quorum.
+                Revisa el estado, comparte el código y ejecuta el sorteo cuando
+                haya quorum.
               </p>
             </div>
           </div>
@@ -185,7 +220,8 @@ function CreateGroupCard({
         </span>
       </div>
       <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-        Ponle nombre y compártelo. Te agregaremos automáticamente como anfitrión.
+        Ponle nombre y compártelo. Te agregaremos automáticamente como
+        anfitrión.
       </p>
       <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
         <div>
@@ -286,15 +322,25 @@ function JoinGroupCard({
       </p>
       <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label className="text-sm font-medium text-[var(--surface-contrast)]">
+          <label className="relative block text-sm font-medium text-[var(--surface-contrast)]">
             Código de ingreso
             <input
-              className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm uppercase tracking-[0.08em] text-[var(--foreground)] shadow-[var(--shadow-soft)] transition focus:border-[var(--berry-500)] focus:outline-none focus:ring-2 focus:ring-[var(--berry-500)]/35"
+              className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 pr-28 text-sm uppercase tracking-[0.08em] text-[var(--foreground)] shadow-[var(--shadow-soft)] transition focus:border-[var(--berry-500)] focus:outline-none focus:ring-2 focus:ring-[var(--berry-500)]/35"
               placeholder="EJEMPLO123"
               value={joinCode}
               onChange={(event) => setJoinCode(event.target.value)}
               required
             />
+            <span className="pointer-events-none absolute right-[-50] top-[-70] w-35 sm:hidden sm:w-28">
+              <Image
+                src="/solar-sm-min.png"
+                alt="Skater navideño con patineta"
+                width={297}
+                height={500}
+                className="h-auto w-full drop-shadow-[0_12px_28px_-12px_rgba(0,0,0,0.35)]"
+                priority
+              />
+            </span>
           </label>
         </div>
         <button
@@ -319,6 +365,7 @@ function GroupCard({
   busy: boolean;
 }) {
   const canDraw = group.isOwner && !group.drawnAt && group.memberCount >= 2;
+  const isPending = !group.receiverName && !group.drawnAt;
 
   return (
     <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-5 shadow-[var(--shadow-soft)]">
@@ -343,18 +390,44 @@ function GroupCard({
           </div>
         </div>
         {group.description ? (
-          <p className="text-sm text-[var(--muted-foreground)]">{group.description}</p>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {group.description}
+          </p>
         ) : null}
 
         <div className="flex flex-wrap gap-3 text-sm">
           <Badge label={`${group.memberCount} participantes`} />
           {group.isOwner ? (
-            <Badge
-              label={`Código: ${group.joinCode}`}
-              tone="primary"
-            />
+            <Badge label={`Código: ${group.joinCode}`} tone="primary" />
           ) : null}
         </div>
+
+        {group.isOwner ? (
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 shadow-[var(--shadow-soft)]">
+            <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[var(--surface-contrast)]">
+              <span>Participantes</span>
+              <span className="text-[var(--muted-foreground)]">
+                {group.members?.length ?? 0}
+              </span>
+            </div>
+            {group.members && group.members.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {group.members.map((member) => (
+                  <span
+                    key={member}
+                    className="rounded-full bg-[rgba(63,81,69,0.1)] px-3 py-1 text-xs font-semibold text-[var(--surface-contrast)]"
+                  >
+                    {member}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+                Aún no hay participantes.
+              </p>
+            )}
+          </div>
+        ) : null}
 
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm shadow-[var(--shadow-soft)]">
           {group.receiverName ? (
@@ -374,6 +447,19 @@ function GroupCard({
             </p>
           )}
         </div>
+
+        {group.isOwner && isPending ? (
+          <div className="flex justify-center sm:hidden">
+            <Image
+              src="/samcamjppp-min.png"
+              alt="Amigos abrazados celebrando"
+              width={414}
+              height={451}
+              className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--shadow-soft)]"
+              priority
+            />
+          </div>
+        ) : null}
       </div>
 
       {group.isOwner ? (
@@ -407,7 +493,9 @@ function Badge({
       ? "bg-[rgba(200,29,37,0.12)] text-[var(--berry-600)]"
       : "bg-[rgba(63,81,69,0.1)] text-[var(--muted-foreground)]";
   return (
-    <span className={`inline-flex items-center rounded-full px-3 py-1 font-semibold ${toneClass}`}>
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1 font-semibold ${toneClass}`}
+    >
       {label}
     </span>
   );

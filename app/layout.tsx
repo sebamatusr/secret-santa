@@ -14,9 +14,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Secret Santa | Organiza y sortea sin hojas de cálculo",
+  title: "Amigo Secreto | Organiza y sortea sin hojas de cálculo",
   description:
     "Crea grupos, comparte códigos de acceso y ejecuta el sorteo de amigo secreto sin fricción.",
+  icons: {
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
+  },
 };
 
 export default function RootLayout({

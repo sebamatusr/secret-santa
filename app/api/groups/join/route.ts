@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 
-import { db } from "@/db";
-import { groupMembers } from "@/db/schema";
 import { authOptions } from "@/lib/auth";
+import { GroupError, joinGroup } from "@/lib/groups";
 
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
@@ -13,40 +12,26 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const joinCode =
-    typeof body?.joinCode === "string" ? body.joinCode.trim().toUpperCase() : "";
+    typeof body?.joinCode === "string" ? body.joinCode : "";
 
-  if (!joinCode) {
-    return NextResponse.json({ error: "Join code is required" }, { status: 400 });
-  }
+  try {
+    const { group, created } = await joinGroup({
+      joinCode,
+      userId: session.user.id,
+    });
 
-  const group = await db.query.groups.findFirst({
-    where: (table, { eq }) => eq(table.joinCode, joinCode),
-  });
-
-  if (!group) {
-    return NextResponse.json({ error: "Invalid join code" }, { status: 404 });
-  }
-
-  if (group.drawnAt) {
     return NextResponse.json(
-      { error: "This group already ran the draw" },
-      { status: 400 },
+      { group, message: created ? "Joined" : "Already joined" },
+      { status: created ? 201 : 200 },
+    );
+  } catch (error) {
+    if (error instanceof GroupError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    console.error("Failed to join group", error);
+    return NextResponse.json(
+      { error: "Unable to join group right now" },
+      { status: 500 },
     );
   }
-
-  const existingMembership = await db.query.groupMembers.findFirst({
-    where: (table, { eq, and }) =>
-      and(eq(table.groupId, group.id), eq(table.userId, session.user!.id)),
-  });
-
-  if (existingMembership) {
-    return NextResponse.json({ group, message: "Already joined" }, { status: 200 });
-  }
-
-  await db.insert(groupMembers).values({
-    groupId: group.id,
-    userId: session.user.id,
-  });
-
-  return NextResponse.json({ group }, { status: 201 });
 }

@@ -4,12 +4,12 @@
 - Secret Santa web app for creating groups and running fair gift assignments. Next.js 16 App Router with React 19, Tailwind v4 utilities, Drizzle ORM on Vercel Postgres, and NextAuth credentials for sign-in.
 - Auth flows are localized in Spanish; keep tone consistent across new UI.
 - Default to server components; only add `"use client"` when interactivity (forms, state, hooks) is required.
+ - Root route redirects: `/` → dashboard if authenticated, otherwise `/signin`. Signin/register redirect authenticated users to `/dashboard`.
 
 ## Project Structure
 - `app/layout.tsx` sets Geist fonts/metadata and wraps pages with `Providers` (SessionProvider).
-- `app/page.tsx` is the landing entry; replace the starter template with product content as we build.
-- `app/signin/page.tsx` and `app/register/page.tsx` render the credentials UI with the holiday gradient theme defined in `globals.css`.
-- API routes: `api/auth/[...nextauth]/route.ts` binds `authOptions`; `api/register/route.ts` handles account creation via bcrypt hashing and returns proper errors (400 missing fields, 409 duplicates).
+- `app/page.tsx` only redirects based on auth. `app/signin/page.tsx` and `app/register/page.tsx` render the credentials UI with the holiday gradient theme defined in `globals.css`.
+- API routes: `api/auth/[...nextauth]/route.ts` binds `authOptions`; `api/register/route.ts` handles account creation via bcrypt hashing and returns proper errors (400 missing fields, 409 duplicates). Group lifecycle routes under `api/groups` use helpers in `lib/groups` and `lib/draw` with structured errors.
 - `providers.tsx` exposes SessionProvider; keep it lightweight.
 - `db/`: `schema.ts` defines `users`, `groups`, `group_members`, `assignments` with indexes; `index.ts` wires Drizzle to Vercel Postgres loading env from `.env.local` then `env.local`; `drizzle.config.ts` configures migrations.
 - `public/` holds static assets (e.g., `banner.png`, icons). Root configs: `tsconfig.json` (`@/*` alias), `eslint.config.mjs`, Tailwind/PostCSS, `pnpm-lock.yaml`.
@@ -25,13 +25,14 @@
 ## Authentication & Data
 - `lib/auth.ts` hosts `authOptions` with Credentials provider validating `users` via Drizzle and `bcryptjs`; JWT session strategy extends tokens with `id`/`name`. Types are augmented in `next-auth.d.ts`.
 - Sign-in flow must preserve `signIn("credentials")` usage and `callbackUrl` handling. Register flow posts to `/api/register`, then signs the user in; keep redirect behavior intact.
+- Groups/draw: use `lib/groups` for create/join (idempotent join, join-code generation, pre-draw checks) and `lib/draw` for owner-only fair assignments + `drawnAt` updates. Dashboard data is aggregated via `lib/dashboard` to show member counts and each user’s receiver only.
 
 ## Database
 - Core tables: `users`, `groups`, `group_members`, `assignments` with relational indexes. Evolve schema via Drizzle migrations in `migrations/`; ensure `POSTGRES_URL` is set before running Drizzle or `drizzle-kit`.
 
 ## Build, Test, and Development Commands
 - `pnpm dev` (localhost:3000), `pnpm build` (includes TypeScript checks), `pnpm start` (serve build), `pnpm lint` (Next core web vitals).
-- No test runner yet; at minimum run `pnpm lint` and `pnpm build` before PRs. When adding tests, colocate by feature (`app/(feature)/__tests__/...`) and name `*.test.ts[x]`.
+- Tests: Vitest with jest-dom + Testing Library (`pnpm test`). Unit coverage for auth, groups, draw mechanics, dashboard aggregation, routing guards, and dashboard UI states. Colocate feature tests as `*.test.ts[x]`.
 
 ## Commit & Pull Request Guidelines
 - Commits: concise, present-tense imperatives (e.g., `Add landing hero`, `Fix lint errors`). Keep scope small.

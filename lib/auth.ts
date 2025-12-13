@@ -4,6 +4,34 @@ import CredentialsProvider from "next-auth/providers/credentials";
 
 import { db } from "@/db";
 
+export async function authorizeCredentials(credentials?: {
+  username?: string;
+  password?: string;
+}) {
+  const { username, password } = credentials ?? {};
+  if (!username || !password) {
+    return null;
+  }
+
+  const user = await db.query.users.findFirst({
+    where: (table, { eq }) => eq(table.username, username),
+  });
+
+  if (!user) {
+    return null;
+  }
+
+  const isValid = await compare(password, user.passwordHash);
+  if (!isValid) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    name: user.username,
+  };
+}
+
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: "jwt",
@@ -18,29 +46,7 @@ export const authOptions: NextAuthOptions = {
         },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
-        if (!credentials?.username || !credentials?.password) {
-          return null;
-        }
-
-        const user = await db.query.users.findFirst({
-          where: (table, { eq }) => eq(table.username, credentials.username),
-        });
-
-        if (!user) {
-          return null;
-        }
-
-        const isValid = await compare(credentials.password, user.passwordHash);
-        if (!isValid) {
-          return null;
-        }
-
-        return {
-          id: user.id,
-          name: user.username,
-        };
-      },
+      authorize: authorizeCredentials,
     }),
   ],
   callbacks: {

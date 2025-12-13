@@ -58,12 +58,15 @@ export default function RegisterClient() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-br from-[var(--frost)] via-[rgba(207,231,212,0.55)] to-[var(--ivory)] px-6 py-16 text-[var(--foreground)]">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(200,29,37,0.08),transparent_26%),radial-gradient(circle_at_80%_10%,rgba(15,47,36,0.12),transparent_28%),radial-gradient(circle_at_70%_80%,rgba(217,164,65,0.12),transparent_22%)]" aria-hidden />
+      <div
+        className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(200,29,37,0.08),transparent_26%),radial-gradient(circle_at_80%_10%,rgba(15,47,36,0.12),transparent_28%),radial-gradient(circle_at_70%_80%,rgba(217,164,65,0.12),transparent_22%)]"
+        aria-hidden
+      />
       <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-strong)]">
         <div className="relative aspect-[5/2] w-full overflow-hidden">
           <Image
             src="/banner.png"
-            alt="Secret Santa friends celebrando"
+            alt="Friends celebrando"
             fill
             className="object-cover"
             priority
@@ -76,32 +79,45 @@ export default function RegisterClient() {
         <div className="grid gap-10 md:grid-cols-[1.1fr_1fr]">
           <div className="flex flex-col gap-4 bg-gradient-to-br from-[var(--surface-muted)] via-[var(--surface)] to-[rgba(15,47,36,0.05)] px-8 py-10 md:px-10">
             <div className="inline-flex items-center gap-2 self-start rounded-full bg-[rgba(200,29,37,0.1)] px-3 py-1 text-xs font-semibold text-[var(--berry-600)]">
-              Secret Santa
+              Amigo Secreto
               <span className="text-[var(--gold-400)]">★</span>
             </div>
             <h1 className="text-3xl font-semibold leading-tight text-[var(--surface-contrast)]">
               Envía tus invitaciones en segundos.
             </h1>
             <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
-              Crea una cuenta para organizar grupos, compartir códigos de acceso y dejar que hagamos el sorteo sin trampas. Recordatorios festivos mantienen a todos al día.
+              Crea una cuenta para organizar grupos, compartir códigos de acceso
+              y dejar que hagamos el sorteo sin trampas. Recordatorios festivos
+              mantienen a todos al día.
             </p>
             <div className="grid grid-cols-2 gap-3 text-sm text-[var(--foreground)]">
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-soft)]">
-                <p className="text-xs font-medium text-[var(--muted-foreground)]">Gift draws</p>
-                <p className="text-lg font-semibold text-[var(--berry-600)]">Auto & fair</p>
+                <p className="text-xs font-medium text-[var(--muted-foreground)]">
+                  Gift draws
+                </p>
+                <p className="text-lg font-semibold text-[var(--berry-600)]">
+                  Auto & fair
+                </p>
               </div>
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-soft)]">
-                <p className="text-xs font-medium text-[var(--muted-foreground)]">Wishlists</p>
-                <p className="text-lg font-semibold text-[var(--fir-700)]">Fewer duplicates</p>
+                <p className="text-xs font-medium text-[var(--muted-foreground)]">
+                  Wishlists
+                </p>
+                <p className="text-lg font-semibold text-[var(--fir-700)]">
+                  Fewer duplicates
+                </p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center bg-[var(--surface)] px-8 py-10 md:px-10">
             <div className="w-full">
-              <h2 className="text-2xl font-semibold text-[var(--surface-contrast)]">Crear cuenta</h2>
+              <h2 className="text-2xl font-semibold text-[var(--surface-contrast)]">
+                Crear cuenta
+              </h2>
               <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                Elige un usuario y contraseña para unirte o crear grupos de Secret Santa.
+                Elige un usuario y contraseña para unirte o crear grupos de
+                Amigo Secreto.
               </p>
 
               <form className="mt-8 space-y-4" onSubmit={handleSubmit}>

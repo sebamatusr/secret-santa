@@ -47,7 +47,7 @@ export default function SignInClient() {
         <div className="relative aspect-[5/2] w-full overflow-hidden">
           <Image
             src="/banner.png"
-            alt="Secret Santa friends celebrando"
+            alt="Friends celebrando"
             fill
             className="object-cover"
             priority
